@@ -1,0 +1,136 @@
+# brig·id forest: several identical nodes on one PostgreSQL database.
+#
+# The chart creates no database and no secret. Before installing, the cluster
+# must hold (docs/install.md, "On Kubernetes"):
+#   - a Secret with the master key, and one with each of the two addresses of
+#     the database (the owner's, for the initialisation; the nodes');
+#   - a PostgreSQL database with those two roles.
+
+# The public name of the server, e.g. id.example.com. Required. It cannot
+# change later: passkeys are bound to it.
+domain: ""
+
+image:
+  repository: ghcr.io/brig-id/forest
+  # The release of the chart by default (v<appVersion>).
+  tag: ""
+  # Pins the image: sha256:… . When set, the tag is only a label.
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Two at least: one node is no forest. Updated one at a time, a new node
+# ready before an old one stops.
+replicas: 2
+
+# Secrets that exist already, each a file for the server. Any secret manager
+# that ends in a Kubernetes Secret fits (external-secrets, a CSI driver…).
+secrets:
+  # 32 random bytes in hexadecimal (openssl rand -hex 32).
+  masterKey:
+    name: ""
+    key: master_key
+  # postgres://forest_node:<password>@host:5432/forest
+  databaseUrlNode:
+    name: ""
+    key: database_url_node
+  # postgres://forest_owner:<password>@host:5432/forest — read by the
+  # initialisation only, never mounted in a node.
+  databaseUrlOwner:
+    name: ""
+    key: database_url_owner
+
+database:
+  # The role of the nodes: the initialisation gives it what it needs and
+  # nothing more.
+  nodeRole: forest_node
+  # true accepts an address that does not verify the database's certificate
+  # (sslmode=require, disable…). The connection carries every row.
+  allowUnverified: false
+  # Connections a node opens at most.
+  maxConnections: 10
+  # true on a service without unlogged tables (forest init --logged-pending).
+  loggedPending: false
+
+# `forest init`, as a job before each installation and each update: the
+# schema, the keys, the rights of the nodes' role. Nodes create nothing.
+init:
+  enabled: true
+  # Seconds the job may take before the installation or update fails.
+  activeDeadlineSeconds: 300
+  resources: {}
+
+# What stands in front replaces X-Forwarded-For with the client's address:
+# the nodes count requests per address from it.
+trustForwardedFor: true
+
+logLevel: "brigid_api=info,brigid_server=info,warn"
+
+# More settings, as the server reads them (BRIGID_…).
+extraEnv: []
+
+service:
+  type: ClusterIP
+  port: 80
+
+# The route through the cluster's ingress, which holds the certificate. Off
+# by default: many clusters have their own way (Gateway API, a mesh).
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # The Secret of the certificate for `domain`. Empty: the ingress's default.
+  tlsSecretName: ""
+
+# Lets the nodes reach the database and DNS, and be reached on their port,
+# and nothing else. Needs a network plugin that enforces policies.
+networkPolicy:
+  enabled: false
+  # Where the database is, e.g. 10.0.12.0/24. Required when enabled.
+  databaseCidr: ""
+  databasePort: 5432
+  # Who may call the nodes: empty lets any pod of the cluster (the ingress).
+  # A list of NetworkPolicy peers, e.g.
+  #   - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress-nginx } }
+  from: []
+  # The nodes also read the documents of the sites that describe themselves,
+  # over https, anywhere on the internet. false if the server only accepts
+  # registered sites (forest client policy registered).
+  allowHttpsOut: true
+
+# Prometheus metrics, on a port of their own that the Service does not expose.
+metrics:
+  port: 9100
+  # Annotations a collector that discovers pods reads.
+  podAnnotations: true
+  # A ServiceMonitor, for the Prometheus operator (its CRD must be installed).
+  serviceMonitor:
+    enabled: false
+    interval: 30s
+    labels: {}
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# Nodes on different machines when the cluster has several. "DoNotSchedule"
+# refuses to put two on one machine.
+spread:
+  whenUnsatisfiable: ScheduleAnyway
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+# Seconds a node has to finish its requests when it is replaced.
+terminationGracePeriodSeconds: 30
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+priorityClassName: ""

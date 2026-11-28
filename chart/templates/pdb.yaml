@@ -1,0 +1,14 @@
+{{- if .Values.podDisruptionBudget.enabled }}
+# A drained machine never takes the last node with it.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "forest.fullname" . }}
+  labels:
+    {{- include "forest.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "forest.selectorLabels" . | nindent 6 }}
+{{- end }}

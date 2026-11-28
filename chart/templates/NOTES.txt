@@ -1,0 +1,12 @@
+forest {{ .Chart.AppVersion }} is installed for https://{{ .Values.domain }}: {{ .Values.replicas }} nodes behind the Service {{ include "forest.fullname" . }}.
+
+The server has no administrator yet. Make the link that creates the first account:
+
+  kubectl exec -n {{ .Release.Namespace }} deploy/{{ include "forest.fullname" . }} -- /forest admin link
+
+{{- if not .Values.ingress.enabled }}
+
+No route was created: send https://{{ .Values.domain }} to the Service {{ include "forest.fullname" . }}, port {{ .Values.service.port }}, from whatever holds the certificate (ingress.enabled creates an Ingress).
+{{- end }}
+
+What stands in front must replace X-Forwarded-For with the client's address: the nodes count requests per address from it.
