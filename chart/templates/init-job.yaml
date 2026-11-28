@@ -1,0 +1,61 @@
+{{- if .Values.init.enabled }}
+# `forest init`, before the nodes of an installation or of an update start:
+# it creates or brings up to date the schema, creates the keys that are
+# missing and gives the nodes' role its rights. It runs each time and changes
+# nothing when there is nothing to do. Nodes create nothing themselves.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "forest.fullname" . }}-init
+  labels:
+    {{- include "forest.labels" . | nindent 4 }}
+    app.kubernetes.io/component: init
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: {{ .Values.init.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Chart.Name }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: init
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        fsGroup: 65532
+      containers:
+        - name: init
+          image: {{ include "forest.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - init
+            - --grant
+            - {{ .Values.database.nodeRole | quote }}
+            {{- if .Values.database.loggedPending }}
+            - --logged-pending
+            {{- end }}
+          env:
+            {{- include "forest.env" . | nindent 12 }}
+          securityContext:
+            {{- include "forest.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.init.resources | nindent 12 }}
+          volumeMounts:
+            - name: secrets
+              mountPath: /run/secrets/brigid
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        {{- include "forest.secretVolume" (dict "root" . "url" .Values.secrets.databaseUrlOwner) | nindent 8 }}
+{{- end }}

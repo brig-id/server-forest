@@ -1,0 +1,12 @@
+apiVersion: v2
+name: forest
+description: brig·id forest, the edition for a company — several identical nodes on one PostgreSQL database
+type: application
+# The version is the release's: a release packages the chart with it
+# (helm package --version --app-version). Nothing in the repository holds it.
+version: 0.0.0
+appVersion: "0.0.0"
+home: https://brig.id
+sources:
+  - https://github.com/brig-id/server-forest
+kubeVersion: ">=1.27.0-0"

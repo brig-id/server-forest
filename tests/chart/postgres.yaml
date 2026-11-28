@@ -1,0 +1,68 @@
+# The database of the chart's test: one PostgreSQL in the cluster, with the
+# two roles forest needs. A company brings its own; the chart creates none.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-passwords
+stringData:
+  owner: owner-password-of-the-test
+  node: node-password-of-the-test
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+data:
+  10-node-role.sh: |
+    set -eu
+    psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+      -v password="$NODE_PASSWORD" <<'SQL'
+    CREATE ROLE forest_node LOGIN PASSWORD :'password';
+    SQL
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: postgres }
+  template:
+    metadata:
+      labels: { app: postgres }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+          env:
+            - name: POSTGRES_USER
+              value: forest_owner
+            - name: POSTGRES_DB
+              value: forest
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-passwords, key: owner } }
+            - name: NODE_PASSWORD
+              valueFrom: { secretKeyRef: { name: postgres-passwords, key: node } }
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "forest_owner", "-d", "forest"]
+            periodSeconds: 3
+          volumeMounts:
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: init
+          configMap:
+            name: postgres-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector: { app: postgres }
+  ports:
+    - port: 5432

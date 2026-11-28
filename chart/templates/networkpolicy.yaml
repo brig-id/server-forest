@@ -1,0 +1,49 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- if not .Values.networkPolicy.databaseCidr }}
+{{- fail "networkPolicy.databaseCidr is required when networkPolicy.enabled: where the database is, e.g. 10.0.12.0/24" }}
+{{- end }}
+# The nodes are reached on their port and reach the database and DNS (and
+# the sites that describe themselves, over https, unless turned off).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "forest.fullname" . }}
+  labels:
+    {{- include "forest.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "forest.selectorLabels" . | nindent 6 }}
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - ports:
+        - port: http
+          protocol: TCP
+        - port: metrics
+          protocol: TCP
+      {{- with .Values.networkPolicy.from }}
+      from:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  egress:
+    - to:
+        - ipBlock:
+            cidr: {{ .Values.networkPolicy.databaseCidr | quote }}
+      ports:
+        - port: {{ .Values.networkPolicy.databasePort }}
+          protocol: TCP
+    - ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    {{- if .Values.networkPolicy.allowHttpsOut }}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16"]
+      ports:
+        - port: 443
+          protocol: TCP
+    {{- end }}
+{{- end }}
