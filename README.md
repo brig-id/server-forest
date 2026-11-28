@@ -73,6 +73,14 @@ cannot be read.
 [`docs/install.md`](docs/install.md) says the rest: your own database and its two roles,
 what must stand in front of the nodes, updates without interruption, and what to watch.
 
+## On a cluster
+
+A release carries a Helm chart, `forest-chart.tgz`: the package that installs forest on a
+Kubernetes cluster. It runs the initialisation as a job before each installation and each
+update, then the nodes (two at least, on different machines when there are several), and
+replaces them one by one. It creates no database and no secret: the cluster brings them.
+[`docs/install.md`](docs/install.md#on-kubernetes) has the commands.
+
 ## Coming from seedling or grove
 
 A seedling or a grove becomes a forest by a backup and an import: under the same domain
@@ -90,9 +98,6 @@ The steps, with the compose file, are in
 
 ## What is not there yet
 
-- **A Helm chart.** The design delivers forest to a cluster with a chart; today the
-  repository delivers the image and the compose file. A node is a container that needs a
-  database address and a key, both as mounted files: nothing in it depends on Compose.
 - **The load test of the edition** (`forest.md` §10): real nodes at the tested maximum for
   an hour. The measurements behind the design, of the database alone, are in
   [`bench/`](bench/README.md).
@@ -107,6 +112,7 @@ The steps, with the compose file, are in
 | `src/` | The executable: what makes forest an edition of `brigid-server` |
 | `Dockerfile`, `Dockerfile.release` | The image from source, and the released one (a static binary on distroless) |
 | [`deploy/`](deploy/compose.yaml) | The compose file, the proxy's configuration, the script that writes the secrets |
+| [`chart/`](chart/values.yaml) | The Helm chart, for a Kubernetes cluster: [`docs/install.md`](docs/install.md#on-kubernetes) |
 | [`docs/install.md`](docs/install.md) | The integration guide |
 | `tests/` | Real nodes on a real database; the deployment used in a real browser |
 | [`bench/`](bench/README.md) | The measuring tool behind the design |

@@ -26,12 +26,14 @@ anything here, and change it first when the code must differ from it.
 | `tests/edition.rs` | What forest says and refuses, without a database |
 | `tests/nodes.rs`, `tests/import.rs` | Real nodes as processes on PostgreSQL (`BRIGID_TEST_POSTGRES`): a passkey sign-in spread over two nodes, a node waiting for `init`, a key rotated without restart, a single-node server imported |
 | `tests/deploy/` | `run.sh`: deploys `deploy/compose.yaml`, creates the administrator in Chromium (`account.cjs`), updates node by node under requests, kills a node, crashes the database |
-| `.github/workflows/ci.yml` | fmt, clippy, tests, audits; the nodes on PostgreSQL 15 and 19; the image from source and the deployment used; the static binaries (x86_64, aarch64); the bench |
+| `.github/workflows/ci.yml` | fmt, clippy, tests, audits; the nodes on PostgreSQL 15 and 19; the image from source and the deployment used; the chart installed in a cluster; the static binaries (x86_64, aarch64); the bench |
 | `.github/workflows/release.yml` | The release, by hand (see "Releases") |
+| `chart/` | The Helm chart: the initialisation as a job before each installation and update, the nodes, their Service, a disruption budget; as options an Ingress, a network policy, what a metrics collector reads. It creates no database and no secret |
+| `tests/chart/` | `run.sh`: installs the chart in a cluster on the machine (kind) with a PostgreSQL, updates it, deletes a node |
 | `bench/` | The measuring tool: its own Cargo package, never a dependency of the server |
 
-Not there yet: the Helm chart (`chart/`), the load test of the edition, a rotation of the
-master key without interruption.
+Not there yet: the load test of the edition, a rotation of the master key without
+interruption.
 
 ## What is decided
 
