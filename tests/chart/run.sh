@@ -112,10 +112,13 @@ step "Update: the initialisation runs again, the nodes are replaced one by one"
 before="$(kubectl get pods -l app.kubernetes.io/name=forest,app.kubernetes.io/component!=init -o jsonpath='{.items[*].metadata.name}')"
 helm upgrade forest "$CHART" "${values[@]}" --set podAnnotations.updated=once --wait --timeout 5m
 [ "$(kubectl get deployment forest -o jsonpath='{.status.readyReplicas}')" = 2 ] || die "two nodes are not ready after the update"
-after="$(kubectl get pods -l app.kubernetes.io/name=forest,app.kubernetes.io/component!=init -o jsonpath='{.items[*].metadata.name}')"
+# An old node finishes its requests before it goes (its grace period): it
+# is replaced when it is gone, not when the update returns.
 for pod in $before; do
-  case " $after " in *" $pod "*) die "the node $pod was not replaced" ;; esac
+  kubectl wait --for=delete "pod/$pod" --timeout=120s > /dev/null \
+    || die "the node $pod was not replaced"
 done
+[ "$(kubectl get deployment forest -o jsonpath='{.status.readyReplicas}')" = 2 ] || die "two nodes are not ready once the old ones are gone"
 [ "$(helm history forest -o json | jq 'length')" = 2 ] || die "the update is not the second revision"
 
 step "A node lost comes back"
