@@ -474,7 +474,7 @@ dependencies = [
 [[package]]
 name = "brigid-api"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#4b8d98799159bee5f93f2b1a6e5486920c3d3cfe"
+source = "git+https://github.com/brig-id/core?branch=main#677118dd904f52ca04d805719c747d6d9859cb77"
 dependencies = [
  "axum",
  "base64ct",
@@ -502,7 +502,7 @@ dependencies = [
 [[package]]
 name = "brigid-crypto"
 version = "0.2.0"
-source = "git+https://github.com/brig-id/crypto?branch=main#329accb50c7c5034f85a05e75540a9e1dc36e0c2"
+source = "git+https://github.com/brig-id/crypto?branch=main#502b59e8b3c7226c57074b7181a06cbdad75fd32"
 dependencies = [
  "aes-gcm",
  "ed25519-dalek",
@@ -522,7 +522,7 @@ dependencies = [
 [[package]]
 name = "brigid-identity"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#4b8d98799159bee5f93f2b1a6e5486920c3d3cfe"
+source = "git+https://github.com/brig-id/core?branch=main#677118dd904f52ca04d805719c747d6d9859cb77"
 dependencies = [
  "base64ct",
  "helpers4",
@@ -537,7 +537,7 @@ dependencies = [
 [[package]]
 name = "brigid-oidc"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#4b8d98799159bee5f93f2b1a6e5486920c3d3cfe"
+source = "git+https://github.com/brig-id/core?branch=main#677118dd904f52ca04d805719c747d6d9859cb77"
 dependencies = [
  "base64ct",
  "brigid-identity",
@@ -558,7 +558,7 @@ dependencies = [
 [[package]]
 name = "brigid-server"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#4b8d98799159bee5f93f2b1a6e5486920c3d3cfe"
+source = "git+https://github.com/brig-id/core?branch=main#677118dd904f52ca04d805719c747d6d9859cb77"
 dependencies = [
  "axum",
  "axum-server",
@@ -589,7 +589,7 @@ dependencies = [
 [[package]]
 name = "brigid-store"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#4b8d98799159bee5f93f2b1a6e5486920c3d3cfe"
+source = "git+https://github.com/brig-id/core?branch=main#677118dd904f52ca04d805719c747d6d9859cb77"
 dependencies = [
  "base64ct",
  "brigid-crypto",
@@ -610,7 +610,7 @@ dependencies = [
 [[package]]
 name = "brigid-ui-embed"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#4b8d98799159bee5f93f2b1a6e5486920c3d3cfe"
+source = "git+https://github.com/brig-id/core?branch=main#677118dd904f52ca04d805719c747d6d9859cb77"
 dependencies = [
  "flate2",
 ]
@@ -618,7 +618,7 @@ dependencies = [
 [[package]]
 name = "brigid-webauthn"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#4b8d98799159bee5f93f2b1a6e5486920c3d3cfe"
+source = "git+https://github.com/brig-id/core?branch=main#677118dd904f52ca04d805719c747d6d9859cb77"
 dependencies = [
  "brigid-crypto",
  "brigid-identity",
