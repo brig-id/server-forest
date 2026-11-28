@@ -114,6 +114,10 @@ jobs:
           done
           chmod 755 release/*
           test "$(release/forest-linux-x86_64 --version)" = "forest $VERSION"
+          # The chart, at the version of the release: its default image is
+          # this release's. Its name has no version either.
+          helm package chart --version "$VERSION" --app-version "$VERSION" --destination "$RUNNER_TEMP/chart"
+          cp "$RUNNER_TEMP/chart/forest-$VERSION.tgz" release/forest-chart.tgz
           (cd release && sha256sum forest-* > SHA256SUMS)
           cat release/SHA256SUMS
           {
