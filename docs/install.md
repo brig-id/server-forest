@@ -145,6 +145,61 @@ Back the database up with PostgreSQL's own tools, and the master key apart from 
 - The database: connections, the size of `pending` (it holds minutes of sign-ins: a table
   that grows is a flood), replication lag if you keep a standby.
 
+## On Kubernetes
+
+Each release carries a Helm chart, `forest-chart.tgz`, whose default image is that
+release's. It installs what sections 2 and 3 describe: `forest init` as a job before each
+installation and each update, then the nodes, replaced one by one, a new one ready before an
+old one stops. It creates **no database and no secret**: everything of section 1 is yours.
+
+Three secrets, however your cluster makes them (by hand as below, an external-secrets
+operator, a CSI driver):
+
+```bash
+kubectl create namespace brigid
+kubectl -n brigid create secret generic forest-key \
+  --from-literal=master_key="$(openssl rand -hex 32)"      # keep a copy offline
+kubectl -n brigid create secret generic forest-database \
+  --from-literal=database_url_owner='postgres://forest_owner:…@db.internal:5432/forest' \
+  --from-literal=database_url_node='postgres://forest_node:…@db.internal:5432/forest'
+```
+
+Then the chart:
+
+```bash
+helm install forest \
+  https://github.com/brig-id/server-forest/releases/latest/download/forest-chart.tgz \
+  --namespace brigid \
+  --set domain=id.example.com \
+  --set secrets.masterKey.name=forest-key \
+  --set secrets.databaseUrlNode.name=forest-database \
+  --set secrets.databaseUrlOwner.name=forest-database \
+  --wait
+kubectl -n brigid exec deploy/forest -- /forest admin link     # the first account
+```
+
+An update is `helm upgrade forest <the new chart> --namespace brigid --reuse-values --wait`.
+The server's commands (section 2) are typed in a node:
+`kubectl -n brigid exec deploy/forest -- /forest …`.
+
+| Setting | Default | What it is |
+| --- | --- | --- |
+| `domain` | none, required | The public name. It cannot change later |
+| `replicas` | `2` | Nodes. Fewer than two is refused |
+| `secrets.masterKey`, `.databaseUrlNode`, `.databaseUrlOwner` | none, required | `name` and `key` of each Secret. Only the initialisation reads the owner's address: it is never mounted in a node |
+| `database.allowUnverified` | `false` | Accept an address that does not verify the database's certificate |
+| `database.loggedPending` | `false` | For a database service without unlogged tables |
+| `ingress.enabled` | `false` | An Ingress for `domain`. Yours must hold the certificate and **replace** `X-Forwarded-For` (ingress-nginx does by default; behind another proxy, see its `use-forwarded-headers`) |
+| `networkPolicy.enabled` | `false` | Nodes reach the database (`networkPolicy.databaseCidr`), DNS and https, and nothing else. Needs a network plugin that enforces policies |
+| `metrics.podAnnotations` | `true` | `prometheus.io/*` annotations on the nodes; `metrics.serviceMonitor.enabled` for the Prometheus operator |
+| `podDisruptionBudget.minAvailable` | `1` | Nodes that a drained machine must leave |
+| `spread.whenUnsatisfiable` | `ScheduleAnyway` | `DoNotSchedule` refuses two nodes on one machine |
+
+Everything else is in [`chart/values.yaml`](../chart/values.yaml). The chart is installed in
+a real cluster at each change of this repository ([`tests/chart/run.sh`](../tests/chart/run.sh)):
+installed, updated, a node deleted. It is not tried with an ingress or a network plugin that
+enforces policies: those are your cluster's.
+
 ## Coming from seedling or grove
 
 Under the **same domain** and the **same master key**, a backup of a seedling or a grove
