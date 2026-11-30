@@ -13,7 +13,7 @@ domain: ""
 image:
   repository: ghcr.io/brig-id/forest
   # The release of the chart by default (v<appVersion>).
-  tag: "@sha256:a5d2898fdf4146b4b26049a9cf00df72543608648b58134f791f37d20f9b67a9"
+  tag: ""
   # Pins the image: sha256:… . When set, the tag is only a label.
   digest: ""
   pullPolicy: IfNotPresent
