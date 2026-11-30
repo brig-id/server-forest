@@ -96,6 +96,10 @@ the **setup link** of the first administrator on standard output. Then start the
 - The setup link works once, for an hour. `forest admin link`, in any node, makes a new
   one.
 
+One choice is yours before people sign in: which multi-identity services may see several
+identities of a person together, `forest multi-identity off`, `approved` (with `--approve
+<client_id>`) or `all`. Until you choose it is off, and each node says so in its log.
+
 The other commands are those of every edition, run in a node (`forest signup`, `forest
 client …`, `forest limits`, `forest admin link`, `forest rotate-oidc-key`). `backup` and
 `restore` are for a SQLite file: forest refuses them and names PostgreSQL's own tools.
