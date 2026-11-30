@@ -23,7 +23,7 @@ env:
   # so that two builds of the same server commit embed the same interface. The
   # pull request that needs a newer interface moves it (the integration job
   # refuses a commit that is not on the interface's main).
-  APP_REF: 19617f906fa264ad7b5b1131cda3f94fa1d02fb2
+  APP_REF: 73bc21d4e4805c5ea4476444c801577b390079a3
 
 jobs:
   ci:
