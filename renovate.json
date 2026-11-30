@@ -1,4 +1,18 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>brig-id/.github"]
+  "extends": [
+    "github>brig-id/.github"
+  ],
+  "packageRules": [
+    {
+      "description": "The chart's image is the release's own: its tag stays empty (the chart's appVersion), never pinned by Renovate.",
+      "matchManagers": [
+        "helm-values"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/brig-id/forest"
+      ],
+      "enabled": false
+    }
+  ]
 }
