@@ -22,7 +22,7 @@ use std::{
 use clap::{Parser, ValueEnum};
 use hdrhistogram::Histogram;
 use md5::{Digest, Md5};
-use rand::Rng;
+use rand::RngExt;
 use redis::aio::MultiplexedConnection;
 use sqlx::{PgPool, Row, postgres::PgPoolOptions};
 use tokio::task::JoinSet;
