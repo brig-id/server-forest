@@ -57,7 +57,7 @@ RUN if [ -f package.json ]; then \
 # bookworm, glibc 2.36): the binary links against the builder's glibc, so a
 # newer one (trixie, 2.41) gives "GLIBC_2.38 not found" at startup. Always the
 # `-bookworm` variant, never the bare `-slim` tag, which follows Debian.
-FROM rust:1.99-slim-bookworm@sha256:f2c004e3d2d8b547e8cf7ffbc29205385f4e71d23e53e4e383065db5e9f822cd AS rust-builder
+FROM rust:1.100-slim-bookworm@sha256:e7e97f5b70b6b2ddad4aa07a235d2cf56863618ea254483aebf9e93fbac6f3bc AS rust-builder
 
 WORKDIR /build
 
