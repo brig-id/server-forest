@@ -446,7 +446,7 @@ dependencies = [
 [[package]]
 name = "brigid-api"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#2446795cc1f1bf965f3a067c83387d0318087da9"
+source = "git+https://github.com/brig-id/core?branch=main#2cd739c46a1a912c167b3faced21ea3c52ef595d"
 dependencies = [
  "axum",
  "base64ct",
@@ -474,7 +474,7 @@ dependencies = [
 [[package]]
 name = "brigid-crypto"
 version = "0.2.0"
-source = "git+https://github.com/brig-id/crypto?branch=main#7c8d5579c997ecb5261e0256c5dd4cf1f4dc288c"
+source = "git+https://github.com/brig-id/crypto?branch=main#30f4b1992112fdcd788ff75d2e06db59c643e816"
 dependencies = [
  "aes-gcm",
  "ed25519-dalek",
@@ -494,7 +494,7 @@ dependencies = [
 [[package]]
 name = "brigid-identity"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#2446795cc1f1bf965f3a067c83387d0318087da9"
+source = "git+https://github.com/brig-id/core?branch=main#2cd739c46a1a912c167b3faced21ea3c52ef595d"
 dependencies = [
  "base64ct",
  "helpers4",
@@ -509,7 +509,7 @@ dependencies = [
 [[package]]
 name = "brigid-oidc"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#2446795cc1f1bf965f3a067c83387d0318087da9"
+source = "git+https://github.com/brig-id/core?branch=main#2cd739c46a1a912c167b3faced21ea3c52ef595d"
 dependencies = [
  "base64ct",
  "brigid-identity",
@@ -530,7 +530,7 @@ dependencies = [
 [[package]]
 name = "brigid-server"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#2446795cc1f1bf965f3a067c83387d0318087da9"
+source = "git+https://github.com/brig-id/core?branch=main#2cd739c46a1a912c167b3faced21ea3c52ef595d"
 dependencies = [
  "axum",
  "axum-server",
@@ -561,7 +561,7 @@ dependencies = [
 [[package]]
 name = "brigid-store"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#2446795cc1f1bf965f3a067c83387d0318087da9"
+source = "git+https://github.com/brig-id/core?branch=main#2cd739c46a1a912c167b3faced21ea3c52ef595d"
 dependencies = [
  "base64ct",
  "brigid-crypto",
@@ -582,7 +582,7 @@ dependencies = [
 [[package]]
 name = "brigid-ui-embed"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#2446795cc1f1bf965f3a067c83387d0318087da9"
+source = "git+https://github.com/brig-id/core?branch=main#2cd739c46a1a912c167b3faced21ea3c52ef595d"
 dependencies = [
  "flate2",
 ]
@@ -590,7 +590,7 @@ dependencies = [
 [[package]]
 name = "brigid-webauthn"
 version = "0.3.2"
-source = "git+https://github.com/brig-id/core?branch=main#2446795cc1f1bf965f3a067c83387d0318087da9"
+source = "git+https://github.com/brig-id/core?branch=main#2cd739c46a1a912c167b3faced21ea3c52ef595d"
 dependencies = [
  "brigid-crypto",
  "brigid-identity",
@@ -1257,7 +1257,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2996,7 +2996,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3273,7 +3273,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3330,7 +3330,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4097,7 +4097,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4898,7 +4898,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
